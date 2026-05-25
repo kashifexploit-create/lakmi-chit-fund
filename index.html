@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AeroLuxe - Premium Aviator Crash Game</title>
+  <!-- Google Fonts: Inter and Orbitron for gaming/sci-fi style -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Background Ambient Glows -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <!-- AUTH SCREEN (Shown if not logged in) -->
+  <div id="auth-screen" class="auth-overlay">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-logo">✈️</div>
+        <h1>AeroLuxe</h1>
+        <p class="brand-tagline">Premium Multiplier Game</p>
+      </div>
+
+      <div class="mascot-auth-container" id="auth-mascot-container">
+        <!-- Mascot SVG will be loaded here -->
+      </div>
+
+      <!-- Sign Up Form -->
+      <form id="signup-form" class="auth-form">
+        <h2>Create Account</h2>
+        <p class="form-subtitle">Exclusively for players in India (+91)</p>
+        
+        <div class="input-group">
+          <label for="signup-phone">Phone Number</label>
+          <div class="phone-input-wrapper">
+            <span class="country-prefix">+91</span>
+            <input type="tel" id="signup-phone" placeholder="98765 43210" required maxlength="10" autocomplete="tel">
+          </div>
+          <small class="input-error" id="signup-phone-error">Please enter a valid 10-digit mobile number</small>
+        </div>
+
+        <div class="input-group">
+          <label for="signup-password">Password</label>
+          <input type="password" id="signup-password" placeholder="Create strong password" required minlength="6" autocomplete="new-password">
+        </div>
+
+        <div class="terms-checkbox">
+          <input type="checkbox" id="terms-agree" required>
+          <label for="terms-agree">I confirm I am playing from India and agree to the Terms of Service.</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Sign Up & Get 1000 Gold Coins</button>
+        <p class="auth-switch">Already have an account? <a href="#" id="to-login">Log In</a></p>
+      </form>
+
+      <!-- Login Form (Hidden by default) -->
+      <form id="login-form" class="auth-form hidden">
+        <h2>Welcome Back</h2>
+        <p class="form-subtitle">Log in to fly and win</p>
+
+        <div class="input-group">
+          <label for="login-phone">Phone Number</label>
+          <div class="phone-input-wrapper">
+            <span class="country-prefix">+91</span>
+            <input type="tel" id="login-phone" placeholder="98765 43210" required maxlength="10" autocomplete="tel">
+          </div>
+          <small class="input-error" id="login-phone-error">Enter a valid 10-digit number</small>
+        </div>
+
+        <div class="input-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="Enter password" required autocomplete="current-password">
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Log In</button>
+        <p class="auth-switch">Don't have an account? <a href="#" id="to-signup">Sign Up</a></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- GAME SCREEN (Main Application Layout) -->
+  <div id="game-screen" class="game-container hidden">
+    <!-- Header -->
+    <header class="game-header">
+      <div class="header-left">
+        <div class="brand">
+          <span class="logo">✈️</span>
+          <span class="brand-name">AeroLuxe</span>
+        </div>
+        <!-- Coin Mode Toggle Switch -->
+        <div class="currency-toggle-wrapper">
+          <span class="toggle-label plastic-label">Plastic Mode</span>
+          <label class="switch">
+            <input type="checkbox" id="currency-mode-checkbox">
+            <span class="slider round"></span>
+          </label>
+          <span class="toggle-label gold-label active-mode">Gold Mode</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <!-- Plastic Coins Wallet Balance -->
+        <div class="wallet wallet-plastic" title="Plastic Coin Balance (Demo Money)">
+          <span class="wallet-icon" id="plastic-icon-wrapper"></span>
+          <div class="wallet-info">
+            <span class="wallet-title">Plastic Coins</span>
+            <span class="wallet-balance" id="plastic-balance">100,000</span>
+          </div>
+        </div>
+
+        <!-- Gold Coins Wallet Balance -->
+        <div class="wallet wallet-gold" title="Gold Coin Balance (Premium Money)">
+          <span class="wallet-icon" id="gold-icon-wrapper"></span>
+          <div class="wallet-info">
+            <span class="wallet-title">Gold Coins</span>
+            <span class="wallet-balance" id="gold-balance">1,000</span>
+          </div>
+          <button class="btn btn-topup" id="btn-open-topup">
+            <span class="plus-icon">+</span> Top Up
+          </button>
+        </div>
+
+        <div class="user-profile">
+          <span class="user-phone" id="user-display-phone">+91 99999 99999</span>
+          <button class="btn btn-icon" id="btn-sound" title="Mute/Unmute Audio">🔊</button>
+          <button class="btn btn-secondary btn-sm" id="btn-logout">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Grid Content -->
+    <main class="game-grid">
+      <!-- Left Panel: History and Stats -->
+      <section class="panel panel-sidebar left-panel">
+        <div class="panel-header">
+          <div class="tab-buttons">
+            <button class="tab-btn active" data-tab="all-bets">All Bets</button>
+            <button class="tab-btn" data-tab="my-bets">My History</button>
+          </div>
+        </div>
+        <div class="panel-content scrollable">
+          <!-- All Bets Tab Content -->
+          <div class="tab-content" id="all-bets-tab">
+            <div class="players-online-header">
+              <span class="pulse-indicator"></span>
+              <span id="online-counter">142 Players Online</span>
+            </div>
+            <div class="bets-list-header">
+              <span>User</span>
+              <span>Bet</span>
+              <span>Mult.</span>
+              <span>Cashout</span>
+            </div>
+            <div class="bets-list" id="all-bets-list">
+              <!-- Dynamically populated fake bets -->
+            </div>
+          </div>
+
+          <!-- My History Tab Content -->
+          <div class="tab-content hidden" id="my-bets-tab">
+            <div class="bets-list-header">
+              <span>Time</span>
+              <span>Mode</span>
+              <span>Bet</span>
+              <span>Outcome</span>
+            </div>
+            <div class="bets-list" id="my-bets-list">
+              <!-- Dynamically populated user bets -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Center Panel: Aviator Canvas & Betting Controls -->
+      <section class="center-panel">
+        <!-- Top Multiplier History Bar -->
+        <div class="multiplier-bar">
+          <div class="multiplier-bar-title">Recent Crashes:</div>
+          <div class="multiplier-history" id="multiplier-history-row">
+            <!-- Populated with recent crash points, color-coded -->
+          </div>
+        </div>
+
+        <!-- Canvas Flight Board -->
+        <div class="flight-viewport">
+          <canvas id="flight-canvas"></canvas>
+          <div class="flight-overlay">
+            <div class="multiplier-ticker hidden" id="multiplier-ticker">1.00x</div>
+            <div class="game-status-text" id="game-status-text">WAITING FOR NEXT ROUND</div>
+            <div class="countdown-progress-bar-container hidden" id="countdown-container">
+              <div class="countdown-progress-bar" id="countdown-progress"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Betting Console Container -->
+        <div class="betting-console">
+          <!-- Double bet console layout for immersive experience -->
+          <div class="bet-panel active-currency-panel" id="primary-bet-panel">
+            <div class="bet-controls-row">
+              <div class="bet-input-wrapper">
+                <label>Bet Amount</label>
+                <div class="input-number-stepper">
+                  <button class="step-btn" id="bet-minus">-</button>
+                  <input type="number" id="bet-amount-input" value="10" min="1" step="1">
+                  <button class="step-btn" id="bet-plus">+</button>
+                </div>
+                <div class="quick-bet-chips">
+                  <button class="chip-btn" data-value="10">+10</button>
+                  <button class="chip-btn" data-value="50">+50</button>
+                  <button class="chip-btn" data-value="100">+100</button>
+                  <button class="chip-btn" data-value="500">+500</button>
+                </div>
+              </div>
+
+              <!-- Main Bet Action Button -->
+              <button class="btn btn-action btn-bet" id="btn-bet-action">
+                <span class="btn-action-label">PLACE BET</span>
+                <span class="btn-action-sub" id="bet-sub-label">10 Coins</span>
+              </button>
+            </div>
+
+            <div class="auto-settings-row">
+              <label class="auto-toggle-wrapper">
+                <input type="checkbox" id="auto-cashout-enable">
+                <span class="checkbox-custom"></span>
+                Auto Cash Out
+              </label>
+              <div class="auto-value-input hidden" id="auto-cashout-value-wrapper">
+                <input type="number" id="auto-cashout-value" value="2.00" min="1.01" step="0.05">
+                <span class="suffix">x</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Panel: Mascot Companion & Game Info -->
+      <section class="panel panel-sidebar right-panel">
+        <div class="panel-header">
+          <h3>Mascot Captain Jack</h3>
+        </div>
+        <div class="panel-content mascot-panel-content">
+          <div class="mascot-wrapper" id="mascot-display-container">
+            <!-- Mascot Animated SVG goes here -->
+          </div>
+          <div class="mascot-speech-bubble">
+            <p id="mascot-speech">Welcome aboard, mate! Choose your coins, set your bet, and let's fly high! ✈️</p>
+          </div>
+
+          <div class="game-info-card">
+            <h4>How to Play:</h4>
+            <ol>
+              <li>Select <strong>Gold Mode</strong> (Real Progression) or <strong>Plastic Mode</strong> (Free Practice).</li>
+              <li>Enter your bet amount and click <strong>PLACE BET</strong>.</li>
+              <li>Watch the plane take off and the multiplier grow!</li>
+              <li>Click <strong>CASH OUT</strong> to secure your winnings before the plane crashes (flies away).</li>
+              <li>If the plane crashes before you cash out, you lose your bet!</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Top Up Modal -->
+    <div class="modal-overlay hidden" id="topup-modal">
+      <div class="modal-card">
+        <button class="modal-close" id="btn-close-topup">&times;</button>
+        <div class="modal-header">
+          <div class="coin-stamp-modal" id="modal-coin-stamp"></div>
+          <h2>Gold Coins Top Up</h2>
+          <p>Get instant Gold Coins. 1 Rupee = 10 Gold Coins</p>
+        </div>
+
+        <div class="modal-body">
+          <!-- Selection Cards -->
+          <div class="topup-options-grid">
+            <div class="topup-option-card" data-amount="100">
+              <div class="option-cost">₹100</div>
+              <div class="option-coins">
+                <span class="coin-small-gold"></span>
+                <span>1,000 Coins</span>
+              </div>
+              <div class="option-badge">Popular</div>
+            </div>
+
+            <div class="topup-option-card selected" data-amount="200">
+              <div class="option-cost">₹200</div>
+              <div class="option-coins">
+                <span class="coin-small-gold"></span>
+                <span>2,000 Coins</span>
+              </div>
+              <div class="option-badge">Best Value</div>
+            </div>
+
+            <div class="topup-option-card" data-amount="500">
+              <div class="option-cost">₹500</div>
+              <div class="option-coins">
+                <span class="coin-small-gold"></span>
+                <span>5,000 Coins</span>
+              </div>
+              <div class="option-badge">Bonus +5%</div>
+            </div>
+
+            <div class="topup-option-card" data-amount="1000">
+              <div class="option-cost">₹1000</div>
+              <div class="option-coins">
+                <span class="coin-small-gold"></span>
+                <span>10,000 Coins</span>
+              </div>
+              <div class="option-badge">Bonus +10%</div>
+            </div>
+          </div>
+
+          <!-- Payment Method Selector -->
+          <h3>Select Payment Method</h3>
+          <div class="payment-methods-list">
+            <div class="payment-method-item selected" data-method="upi">
+              <span class="payment-icon">📱</span>
+              <div class="payment-details">
+                <span class="payment-name">UPI (GPay / PhonePe / Paytm)</span>
+                <span class="payment-sub">Instant and Free</span>
+              </div>
+            </div>
+
+            <div class="payment-method-item" data-method="card">
+              <span class="payment-icon">💳</span>
+              <div class="payment-details">
+                <span class="payment-name">Credit / Debit Card</span>
+                <span class="payment-sub">Visa, Mastercard, RuPay</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Simulation Flow -->
+          <div class="sim-payment-flow hidden" id="payment-simulation-flow">
+            <div class="payment-spinner"></div>
+            <p id="payment-status-text">Initiating payment of ₹200 via UPI...</p>
+          </div>
+
+          <button class="btn btn-primary btn-block btn-lg" id="btn-confirm-topup">
+            Pay ₹200 Securely
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification System -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Script Modules -->
+  <script src="coins.js"></script>
+  <script src="auth.js"></script>
+  <script src="game.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
